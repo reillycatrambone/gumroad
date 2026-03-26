@@ -21,6 +21,25 @@ describe "ProductCustomDomainScenario", type: :system, js: true do
     expect(product.sales.successful.count).to eq(1)
   end
 
+  it "routes to product page via /l/:id path" do
+    visit "http://#{custom_domain.domain}:#{port}/l/#{product.unique_permalink}"
+    click_on "I want this!"
+    check_out(product)
+    expect(product.sales.successful.count).to eq(1)
+  end
+
+  context "when visiting with a discount code" do
+    let(:offer_code) { create(:offer_code, code: "half", amount_percentage: 50, products: [product]) }
+
+    it "applies the discount code from the URL" do
+      visit "http://#{custom_domain.domain}:#{port}/l/#{product.unique_permalink}/#{offer_code.code}"
+      click_on "I want this!"
+      check_out(product)
+      expect(product.sales.successful.count).to eq(1)
+      expect(product.sales.successful.last.price_cents).to eq(product.price_cents / 2)
+    end
+  end
+
   context "when buyer is logged in" do
     let(:buyer) { create(:user) }
     before do
