@@ -41,12 +41,13 @@ RSpec.describe AudienceMember, :freeze_time do
         "follower_created_at" => 7.days.ago,
         "min_affiliate_created_at" => nil,
         "max_affiliate_created_at" => nil,
+        "purchased_countries" => nil,
       )
 
       member.details["purchases"] = [
-        { "id" => 1, "product_id" => 1, "price_cents" => 100, "created_at" => 3.days.ago.iso8601 },
-        { "id" => 2, "product_id" => 1, "variant_ids" => [1, 2], "price_cents" => 200, "created_at" => 2.day.ago.iso8601 },
-        { "id" => 3, "product_id" => 1, "variant_ids" => [1, 3], "price_cents" => 300, "created_at" => 1.day.ago.iso8601 },
+        { "id" => 1, "product_id" => 1, "price_cents" => 100, "created_at" => 3.days.ago.iso8601, "country" => "United States" },
+        { "id" => 2, "product_id" => 1, "variant_ids" => [1, 2], "price_cents" => 200, "created_at" => 2.day.ago.iso8601, "country" => "Canada" },
+        { "id" => 3, "product_id" => 1, "variant_ids" => [1, 3], "price_cents" => 300, "created_at" => 1.day.ago.iso8601, "country" => "United States" },
       ]
       member.save!
       expect(member.attributes).to include(
@@ -62,6 +63,7 @@ RSpec.describe AudienceMember, :freeze_time do
         "follower_created_at" => 7.days.ago,
         "min_affiliate_created_at" => nil,
         "max_affiliate_created_at" => nil,
+        "purchased_countries" => ["United States", "Canada"],
       )
 
       member.details["affiliates"] = [

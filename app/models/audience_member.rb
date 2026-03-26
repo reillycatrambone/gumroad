@@ -83,7 +83,7 @@ class AudienceMember < ApplicationRecord
     end
 
     if params[:bought_from]
-      country_relation = where(seller_id:).where("JSON_CONTAINS(details->'$.purchases[*].country', ?)", %("#{params[:bought_from]}"))
+      country_relation = where(seller_id:).where("JSON_CONTAINS(purchased_countries, ?)", params[:bought_from].to_json)
       country_sql = country_relation.to_sql
     end
 
@@ -276,5 +276,6 @@ class AudienceMember < ApplicationRecord
       self.follower_created_at = details.dig("follower", "created_at")
       self.min_affiliate_created_at, self.max_affiliate_created_at = Array.wrap(details["affiliates"]).map { _1["created_at"] }.compact.minmax
       self.min_created_at, self.max_created_at = [min_purchase_created_at, max_purchase_created_at, follower_created_at, min_affiliate_created_at, max_affiliate_created_at].compact.minmax
+      self.purchased_countries = Array.wrap(details["purchases"]).filter_map { _1["country"] }.uniq.presence
     end
 end
