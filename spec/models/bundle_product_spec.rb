@@ -59,6 +59,16 @@ describe BundleProduct do
       end
     end
 
+    context "when the product has skus_enabled but no non-default skus" do
+      before do
+        bundle_product.product.skus_enabled = true
+      end
+
+      it "is valid without a variant" do
+        expect(bundle_product).to be_valid
+      end
+    end
+
     context "when the product is versioned and a variant is set" do
       before do
         bundle_product.product = create(:product_with_digital_versions, user: bundle_product.bundle.user)
