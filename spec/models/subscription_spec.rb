@@ -3292,6 +3292,31 @@ describe Subscription, :vcr do
         end
       end
     end
+
+    context "when the subscription is deactivated" do
+      before do
+        @product = create(:membership_product_with_preset_tiered_pricing)
+        @tier = @product.default_tier
+        @tier_price = @tier.prices.find_by(recurrence: BasePrice::Recurrence::MONTHLY)
+        @subscription = create(:subscription, link: @product)
+        @purchase = create(:purchase, subscription: @subscription,
+                                      is_original_subscription_purchase: true,
+                                      price_cents: 200,
+                                      displayed_price_cents: 200,
+                                      variant_attributes: [@tier])
+        @subscription.update!(deactivated_at: 1.day.ago)
+      end
+
+      it "returns the current tier price instead of the original purchase price" do
+        expect(@tier_price.price_cents).to eq(300)
+        expect(@subscription.current_subscription_price_cents).to eq(300)
+      end
+
+      it "returns the original purchase price when the subscription is active" do
+        @subscription.update!(deactivated_at: nil)
+        expect(@subscription.current_subscription_price_cents).to eq(200)
+      end
+    end
   end
 
   describe "#current_plan_displayed_price_cents" do
